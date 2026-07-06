@@ -1,0 +1,77 @@
+{
+  "algorithm": "KMeans",
+  "n_clusters": 3,
+  "features": [
+    "age",
+    "income",
+    "score",
+    "freq",
+    "recency",
+    "rfm_monetary",
+    "rfm_score"
+  ],
+  "silhouette": 0.3978,
+  "davies_bouldin": 0.8694,
+  "calinski_harabasz": 2733.67,
+  "metier_labels": {
+    "2": "🏆 Champions",
+    "0": "💎 Loyaux Actifs",
+    "1": "🌱 Potentiels"
+  },
+  "segment_stats": {
+    "🌱 Potentiels": {
+      "n": 826,
+      "pct": 37.5,
+      "rfm_score": 26.95,
+      "age_mean": 51.7,
+      "income_mean": 38.7,
+      "score_mean": 25.4,
+      "freq_mean": 1.5,
+      "recency_mean": 98.9
+    },
+    "💎 Loyaux Actifs": {
+      "n": 885,
+      "pct": 40.2,
+      "rfm_score": 58.08,
+      "age_mean": 33.5,
+      "income_mean": 55.4,
+      "score_mean": 61.3,
+      "freq_mean": 4.96,
+      "recency_mean": 29.0
+    },
+    "🏆 Champions": {
+      "n": 489,
+      "pct": 22.2,
+      "rfm_score": 81.15,
+      "age_mean": 33.3,
+      "income_mean": 88.3,
+      "score_mean": 83.9,
+      "freq_mean": 11.36,
+      "recency_mean": 7.1
+    }
+  },
+  "pca_components": [
+    [
+      -0.2841478154454675,
+      0.4405659386349523,
+      0.34135291443431115,
+      0.3472010165463697,
+      -0.3928971204409066,
+      0.4413432684811062,
+      0.3727456059087742
+    ],
+    [
+      0.87498382510739,
+      0.3101474761158145,
+      0.0019132993663693995,
+      0.20984584573026352,
+      0.18711376266701946,
+      0.24289127839510485,
+      0.012852076676500297
+    ]
+  ],
+  "pca_variance": [
+    0.7704044930708028,
+    0.1122381184914981
+  ]
+}

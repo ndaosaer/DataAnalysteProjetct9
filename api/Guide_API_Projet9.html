@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Segmentation Client API — Documentation</title>
+<style>
+:root{
+  --navy:#1F4E79; --navy-dark:#163A5A; --blue:#2E86C1; --light-blue:#5DADE2;
+  --pale-blue:#EAF2FA; --green:#1E8449; --green-pale:#EAF5EC; --red:#C0392B;
+  --red-pale:#FDECEA; --orange:#E67E22; --orange-pale:#FEF5EC;
+  --ink:#1F2530; --gray:#6B7686; --bg:#F6F7FA; --card:#FFFFFF;
+  --border:#E4E8EE; --code-bg:#0D1117; --sidebar-w:280px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6;}
+
+/* ── Sidebar ── */
+.sidebar{
+  position:fixed; top:0; left:0; bottom:0; width:var(--sidebar-w);
+  background:var(--navy-dark); overflow-y:auto; padding:28px 0 40px; z-index:100;
+}
+.sidebar::-webkit-scrollbar{width:5px;}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:3px;}
+.sb-brand{padding:0 22px 20px; border-bottom:1px solid rgba(255,255,255,0.1); margin-bottom:16px;}
+.sb-brand .tag{display:inline-block; font-size:10px; font-weight:700; letter-spacing:0.1em;
+  color:#7FC8F8; background:rgba(127,200,248,0.12); padding:3px 8px; border-radius:3px; margin-bottom:10px;}
+.sb-brand h1{font-size:15px; color:#FFFFFF; font-weight:700; line-height:1.35; margin-bottom:4px;}
+.sb-brand p{font-size:11.5px; color:#9AB0C4;}
+.sb-section{font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
+  color:#5E7B96; padding:16px 22px 6px;}
+.sidebar a{display:block; padding:7px 22px; color:#C3D4E3; text-decoration:none; font-size:13px;
+  border-left:3px solid transparent; transition:all 0.15s;}
+.sidebar a:hover{background:rgba(255,255,255,0.06); color:#FFFFFF;}
+.sidebar a.sub{padding-left:34px; font-size:12px; color:#9AB0C4;}
+.sidebar a.active{border-left-color:#7FC8F8; background:rgba(127,200,248,0.08); color:#FFFFFF;}
+.method-dot{display:inline-block; width:36px; font-size:10px; font-weight:800; text-align:center;
+  border-radius:3px; padding:1px 0; margin-right:6px;}
+.dot-post{background:rgba(30,132,73,0.25); color:#4FCFB0;}
+.dot-get{background:rgba(46,134,193,0.25); color:#7FC8F8;}
+
+/* ── Content ── */
+.content{margin-left:var(--sidebar-w); max-width:900px; padding:50px 56px 120px;}
+.progress-top{position:fixed; top:0; left:var(--sidebar-w); right:0; height:3px; z-index:200;}
+.progress-top .bar{height:100%; width:0%; background:linear-gradient(90deg,var(--blue),var(--light-blue)); transition:width 0.1s;}
+
+/* ── Hero ── */
+.hero{margin-bottom:50px;}
+.hero .eyebrow{font-size:11px; font-weight:700; letter-spacing:0.1em; color:var(--blue); text-transform:uppercase; margin-bottom:10px;}
+.hero h1{font-size:34px; font-weight:800; color:var(--navy); line-height:1.15; margin-bottom:14px;}
+.hero p{font-size:15px; color:var(--gray); max-width:600px;}
+.hero-stats{display:flex; gap:12px; margin-top:22px; flex-wrap:wrap;}
+.hero-stat{background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px 18px; font-size:12.5px; color:var(--gray);}
+.hero-stat b{display:block; font-size:19px; color:var(--navy); font-weight:800;}
+
+/* ── Sections ── */
+section{margin-bottom:56px; scroll-margin-top:30px;}
+h2{font-size:22px; font-weight:800; color:var(--navy); padding-bottom:12px; border-bottom:2px solid var(--border); margin-bottom:20px;}
+h3{font-size:16.5px; font-weight:700; color:var(--ink); margin:28px 0 10px;}
+p{color:#3A4250; font-size:14.5px; margin-bottom:14px;}
+ul,ol{color:#3A4250; font-size:14.5px; padding-left:20px; margin-bottom:14px;}
+li{margin-bottom:6px;}
+
+/* ── Callout ── */
+.callout{background:var(--pale-blue); border-left:4px solid var(--blue); border-radius:6px;
+  padding:12px 16px; margin:14px 0; font-size:13.5px; color:#1F3A52;}
+
+/* ── Method badge ── */
+.method{display:inline-block; font-size:11px; font-weight:800; padding:3px 10px; border-radius:4px;
+  letter-spacing:0.04em; margin-right:8px; font-family:monospace;}
+.method.POST{background:#EAF5EC; color:var(--green);}
+.method.GET{background:var(--pale-blue); color:var(--blue);}
+
+/* ── Endpoint card ── */
+.endpoint{background:var(--card); border:1px solid var(--border); border-radius:10px;
+  margin:20px 0; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.endpoint-header{padding:14px 20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  border-bottom:1px solid var(--border);}
+.endpoint-url{font-family:monospace; font-size:14px; font-weight:700; color:var(--ink);}
+.endpoint-desc{font-size:13px; color:var(--gray); margin-left:auto;}
+.endpoint-body{padding:18px 20px;}
+
+/* ── Code blocks ── */
+pre{background:var(--code-bg); color:#C9D1D9; padding:16px 18px; border-radius:8px;
+  overflow-x:auto; font-family:"Consolas","SF Mono",monospace; font-size:12.5px; line-height:1.65; margin:12px 0;}
+pre .kw{color:#79C0FF;}
+pre .str{color:#A5D6A7;}
+pre .num{color:#F2CC60;}
+pre .cm{color:#8B949E; font-style:italic;}
+pre .fn{color:#FFA657;}
+
+/* ── Schema table ── */
+table{width:100%; border-collapse:collapse; font-size:13px; background:var(--card);
+  border-radius:8px; overflow:hidden; margin:12px 0; box-shadow:0 1px 3px rgba(0,0,0,0.04);}
+thead th{background:var(--navy); color:#FFF; text-align:left; padding:10px 14px; font-size:12px; letter-spacing:0.02em;}
+tbody td{padding:9px 14px; border-bottom:1px solid var(--border); color:#3A4250;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:nth-child(even){background:#FAFBFD;}
+.required{color:var(--red); font-size:11px; font-weight:700;}
+.optional{color:var(--gray); font-size:11px;}
+.type{font-family:monospace; font-size:12px; color:var(--blue);}
+
+/* ── Response badges ── */
+.resp-badge{display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:4px; margin-right:6px;}
+.resp-200{background:#EAF5EC; color:var(--green);}
+.resp-422{background:var(--orange-pale); color:var(--orange);}
+.resp-500{background:var(--red-pale); color:var(--red);}
+
+/* ── File tree ── */
+.tree{background:var(--code-bg); color:#C9D1D9; padding:16px 20px; border-radius:8px;
+  font-family:monospace; font-size:13px; line-height:1.8; margin:12px 0;}
+.tree .dir{color:#79C0FF; font-weight:700;}
+.tree .file{color:#C9D1D9;}
+.tree .comment{color:#8B949E; font-style:italic;}
+
+/* ── Step list ── */
+.steps{list-style:none; padding:0; counter-reset:steps;}
+.steps li{counter-increment:steps; padding:12px 16px 12px 48px; position:relative;
+  background:var(--card); border:1px solid var(--border); border-radius:8px; margin-bottom:10px;}
+.steps li::before{content:counter(steps); position:absolute; left:14px; top:12px;
+  background:var(--navy); color:#FFF; width:22px; height:22px; border-radius:50%;
+  font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center;}
+
+.checklist{list-style:none; padding:0;}
+.checklist li{padding-left:24px; position:relative; margin-bottom:8px; font-size:14.5px;}
+.checklist li::before{content:"✓"; position:absolute; left:0; color:var(--green); font-weight:800;}
+
+/* ── Tabs (example toggle) ── */
+.tabs{display:flex; gap:2px; margin-bottom:-1px;}
+.tab-btn{border:1px solid var(--border); border-bottom:none; background:var(--bg); color:var(--gray);
+  padding:8px 18px; font-size:13px; font-weight:600; cursor:pointer; border-radius:6px 6px 0 0;}
+.tab-btn.active{background:var(--card); color:var(--navy); border-bottom:1px solid var(--card);}
+.tab-content{display:none; border:1px solid var(--border); border-radius:0 8px 8px 8px; background:var(--card); padding:16px;}
+.tab-content.active{display:block;}
+
+footer{margin-left:var(--sidebar-w); padding:24px 56px 40px; color:var(--gray); font-size:12px; border-top:1px solid var(--border);}
+@media(max-width:900px){.sidebar{display:none;} .content,footer{margin-left:0; padding:24px 20px;}}
+</style>
+</head>
+<body>
+
+<div class="progress-top"><div class="bar" id="progressBar"></div></div>
+
+<nav class="sidebar">
+  <div class="sb-brand">
+    <div class="tag">PROJET 9 · API</div>
+    <h1>Segmentation Client API</h1>
+    <p>FastAPI · ML Pipeline · v1.0.0</p>
+  </div>
+
+  <div class="sb-section">Démarrage</div>
+  <a href="#intro" class="nav-link">Introduction</a>
+  <a href="#structure" class="nav-link">Structure du projet</a>
+  <a href="#install" class="nav-link">Installation & lancement</a>
+
+  <div class="sb-section">Endpoints</div>
+  <a href="#root" class="nav-link"><span class="method-dot dot-get">GET</span>Root</a>
+  <a href="#ep-predict" class="nav-link"><span class="method-dot dot-post">POST</span>predict/</a>
+  <a href="#ep-batch" class="nav-link sub"><span class="method-dot dot-post">POST</span>predict/batch</a>
+  <a href="#ep-segments" class="nav-link"><span class="method-dot dot-get">GET</span>segments/</a>
+  <a href="#ep-scatter" class="nav-link sub"><span class="method-dot dot-get">GET</span>segments/scatter</a>
+  <a href="#ep-customers" class="nav-link sub"><span class="method-dot dot-get">GET</span>segments/customers</a>
+  <a href="#ep-model" class="nav-link"><span class="method-dot dot-get">GET</span>model/info</a>
+  <a href="#ep-health" class="nav-link sub"><span class="method-dot dot-get">GET</span>model/health</a>
+
+  <div class="sb-section">Avancé</div>
+  <a href="#schemas" class="nav-link">Schémas Pydantic</a>
+  <a href="#examples" class="nav-link">Exemples complets</a>
+  <a href="#next" class="nav-link">Prochaine étape (React)</a>
+</nav>
+
+<div class="content">
+
+  <div class="hero">
+    <div class="eyebrow">Documentation API · Projet 9 · Data Analyst Portfolio</div>
+    <h1>Segmentation Client API</h1>
+    <p>API REST construite avec FastAPI pour classifier des clients en segments homogènes à partir d'un modèle K-Means entraîné sur des données RFM.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><b>FastAPI</b>Framework</div>
+      <div class="hero-stat"><b>7</b>Endpoints</div>
+      <div class="hero-stat"><b>KMeans</b>Algorithme</div>
+      <div class="hero-stat"><b>3</b>Segments</div>
+      <div class="hero-stat"><b>Pydantic v2</b>Validation</div>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <section id="intro">
+    <h2>Introduction</h2>
+    <p>Cette API expose le modèle de clustering du <strong>Projet 9</strong> sous forme de service REST. Elle permet de :</p>
+    <ul>
+      <li>Prédire le segment métier d'un nouveau client en temps réel (endpoint <code>/predict</code>)</li>
+      <li>Traiter des lots de clients (endpoint <code>/predict/batch</code>)</li>
+      <li>Consulter les statistiques de chaque segment (endpoint <code>/segments</code>)</li>
+      <li>Récupérer les coordonnées PCA 2D pour les visualisations front-end</li>
+      <li>Vérifier l'état du service (endpoint <code>/model/health</code>)</li>
+    </ul>
+    <div class="callout">
+      💡 La documentation interactive Swagger UI est disponible à <strong>http://localhost:8000/docs</strong> après lancement. Redoc est disponible à <strong>http://localhost:8000/redoc</strong>.
+    </div>
+  </section>
+
+  <!-- STRUCTURE -->
+  <section id="structure">
+    <h2>Structure du projet</h2>
+    <div class="tree">
+<span class="dir">api/</span>
+├── <span class="file">requirements.txt</span>
+├── <span class="file">scaler.pkl</span>            <span class="comment"># RobustScaler sérialisé</span>
+├── <span class="file">clustering_model.pkl</span>   <span class="comment"># KMeans sérialisé</span>
+├── <span class="file">model_metadata.json</span>    <span class="comment"># métriques + labels métier</span>
+├── <span class="file">customers_segmented.csv</span>  <span class="comment"># dataset complet avec PCA</span>
+└── <span class="dir">app/</span>
+    ├── <span class="file">main.py</span>              <span class="comment"># entrypoint FastAPI + lifespan</span>
+    ├── <span class="dir">core/</span>
+    │   └── <span class="file">config.py</span>        <span class="comment"># Settings Pydantic</span>
+    ├── <span class="dir">services/</span>
+    │   └── <span class="file">model_service.py</span> <span class="comment"># singleton ML service</span>
+    ├── <span class="dir">schemas/</span>
+    │   └── <span class="file">schemas.py</span>       <span class="comment"># modèles Pydantic (request/response)</span>
+    └── <span class="dir">routers/</span>
+        ├── <span class="file">predict.py</span>       <span class="comment"># POST /predict, /predict/batch</span>
+        ├── <span class="file">segments.py</span>      <span class="comment"># GET /segments/*</span>
+        └── <span class="file">model_info.py</span>    <span class="comment"># GET /model/info, /model/health</span>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section id="install">
+    <h2>Installation & Lancement</h2>
+    <ol class="steps">
+      <li>Navigue dans le dossier <code>api/</code> du projet
+        <pre>cd projet9/api</pre>
+      </li>
+      <li>Crée un environnement virtuel et installe les dépendances
+        <pre><span class="cm"># Création de l'environnement</span>
+python -m venv .venv
+source .venv/bin/activate      <span class="cm"># Linux / macOS</span>
+.venv\Scripts\activate         <span class="cm"># Windows</span>
+
+<span class="cm"># Installation</span>
+pip install -r requirements.txt</pre>
+      </li>
+      <li>Lance le serveur de développement
+        <pre>uvicorn app.main:app --reload --host 0.0.0.0 --port 8000</pre>
+      </li>
+      <li>Vérifie le démarrage — tu dois voir dans le terminal :
+        <pre>🚀 Chargement du modèle ML...
+✅ Modèle 'KMeans' chargé — 3 clusters | silhouette=0.3978
+INFO:     Uvicorn running on http://0.0.0.0:8000</pre>
+      </li>
+      <li>Ouvre <a href="http://localhost:8000/docs" target="_blank"><strong>http://localhost:8000/docs</strong></a> dans ton navigateur pour accéder à la documentation interactive Swagger.</li>
+    </ol>
+
+    <div class="callout">
+      💡 En production, remplace <code>--reload</code> par <code>--workers 4</code> et utilise un reverse proxy (Nginx) devant Uvicorn. Pour Docker, ajoute un <code>Dockerfile</code> avec <code>CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]</code>.
+    </div>
+  </section>
+
+  <!-- ROOT -->
+  <section id="root">
+    <h2>GET /</h2>
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method GET">GET</span>
+        <span class="endpoint-url">/</span>
+        <span class="endpoint-desc">Index de l'API</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Retourne la liste de tous les endpoints disponibles.</p>
+        <h3>Réponse <span class="resp-badge resp-200">200</span></h3>
+        <pre>{
+  <span class="str">"api"</span>     : <span class="str">"Segmentation Client API"</span>,
+  <span class="str">"version"</span> : <span class="str">"1.0.0"</span>,
+  <span class="str">"docs"</span>    : <span class="str">"/docs"</span>,
+  <span class="str">"endpoints"</span>: {
+    <span class="str">"POST /predict/"</span>           : <span class="str">"Prédire le segment d'un client"</span>,
+    <span class="str">"POST /predict/batch"</span>      : <span class="str">"Prédiction par lot"</span>,
+    <span class="str">"GET  /segments/"</span>          : <span class="str">"Stats de tous les segments"</span>,
+    <span class="str">"GET  /segments/scatter"</span>   : <span class="str">"Données PCA pour visualisation"</span>,
+    <span class="str">"GET  /segments/customers"</span> : <span class="str">"Liste paginée des clients"</span>,
+    <span class="str">"GET  /model/info"</span>         : <span class="str">"Informations sur le modèle"</span>,
+    <span class="str">"GET  /model/health"</span>       : <span class="str">"Statut de santé"</span>
+  }
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREDICT -->
+  <section id="ep-predict">
+    <h2>POST /predict/</h2>
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method POST">POST</span>
+        <span class="endpoint-url">/predict/</span>
+        <span class="endpoint-desc">Prédire le segment d'un client unique</span>
+      </div>
+      <div class="endpoint-body">
+        <h3>Corps de la requête</h3>
+        <table>
+          <thead><tr><th>Champ</th><th>Type</th><th>Contrainte</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><strong>age</strong></td><td class="type">float</td><td><span class="required">requis</span> · 18–80</td><td>Âge du client</td></tr>
+            <tr><td><strong>income</strong></td><td class="type">float</td><td><span class="required">requis</span> · 1–200</td><td>Revenu annuel (k$)</td></tr>
+            <tr><td><strong>score</strong></td><td class="type">float</td><td><span class="required">requis</span> · 1–100</td><td>Score de dépense</td></tr>
+            <tr><td><strong>freq</strong></td><td class="type">float</td><td><span class="required">requis</span> · 1–20</td><td>Fréquence d'achat mensuelle</td></tr>
+            <tr><td><strong>recency</strong></td><td class="type">int</td><td><span class="required">requis</span> · 1–365</td><td>Jours depuis le dernier achat</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Exemple de requête</h3>
+        <pre>curl -X POST http://localhost:8000/predict/ \
+     -H <span class="str">"Content-Type: application/json"</span> \
+     -d <span class="str">'{
+  "age": 32,
+  "income": 88,
+  "score": 85,
+  "freq": 10,
+  "recency": 7
+}'</span></pre>
+
+        <h3>Réponse <span class="resp-badge resp-200">200</span></h3>
+        <pre>{
+  <span class="str">"cluster"</span>        : <span class="num">2</span>,
+  <span class="str">"segment_metier"</span> : <span class="str">"🏆 Champions"</span>,
+  <span class="str">"rfm_score"</span>      : <span class="num">79.37</span>,
+  <span class="str">"probabilities"</span>  : [<span class="num">0.0945</span>, <span class="num">0.0486</span>, <span class="num">0.8569</span>],
+  <span class="str">"input"</span>: {
+    <span class="str">"age"</span>: <span class="num">32</span>, <span class="str">"income"</span>: <span class="num">88</span>, <span class="str">"score"</span>: <span class="num">85</span>, <span class="str">"freq"</span>: <span class="num">10</span>, <span class="str">"recency"</span>: <span class="num">7</span>
+  }
+}</pre>
+        <p><strong>probabilities</strong> : distance inverse normalisée vers chaque centroïde — indique la certitude d'appartenance à chaque cluster.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATCH -->
+  <section id="ep-batch">
+    <h2>POST /predict/batch</h2>
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method POST">POST</span>
+        <span class="endpoint-url">/predict/batch</span>
+        <span class="endpoint-desc">Prédiction par lot (1–1 000 clients)</span>
+      </div>
+      <div class="endpoint-body">
+        <h3>Corps de la requête</h3>
+        <pre>{
+  <span class="str">"customers"</span>: [
+    { <span class="str">"age"</span>: <span class="num">32</span>, <span class="str">"income"</span>: <span class="num">88</span>, <span class="str">"score"</span>: <span class="num">85</span>, <span class="str">"freq"</span>: <span class="num">10</span>, <span class="str">"recency"</span>: <span class="num">7</span> },
+    { <span class="str">"age"</span>: <span class="num">55</span>, <span class="str">"income"</span>: <span class="num">30</span>, <span class="str">"score"</span>: <span class="num">15</span>, <span class="str">"freq"</span>: <span class="num">1</span>,  <span class="str">"recency"</span>: <span class="num">180</span> },
+    { <span class="str">"age"</span>: <span class="num">28</span>, <span class="str">"income"</span>: <span class="num">55</span>, <span class="str">"score"</span>: <span class="num">62</span>, <span class="str">"freq"</span>: <span class="num">4</span>,  <span class="str">"recency"</span>: <span class="num">30</span> }
+  ]
+}</pre>
+        <h3>Réponse <span class="resp-badge resp-200">200</span></h3>
+        <pre>{
+  <span class="str">"count"</span>  : <span class="num">3</span>,
+  <span class="str">"results"</span>: [
+    { <span class="str">"cluster"</span>: <span class="num">2</span>, <span class="str">"segment_metier"</span>: <span class="str">"🏆 Champions"</span>,    <span class="str">"rfm_score"</span>: <span class="num">79.37</span>, ... },
+    { <span class="str">"cluster"</span>: <span class="num">0</span>, <span class="str">"segment_metier"</span>: <span class="str">"💤 Inactifs"</span>,      <span class="str">"rfm_score"</span>: <span class="num">8.12</span>,  ... },
+    { <span class="str">"cluster"</span>: <span class="num">1</span>, <span class="str">"segment_metier"</span>: <span class="str">"🌱 Potentiels"</span>,    <span class="str">"rfm_score"</span>: <span class="num">42.68</span>, ... }
+  ]
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEGMENTS -->
+  <section id="ep-segments">
+    <h2>GET /segments/</h2>
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method GET">GET</span>
+        <span class="endpoint-url">/segments/</span>
+        <span class="endpoint-desc">KPI agrégés de tous les segments</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>curl http://localhost:8000/segments/</pre>
+        <h3>Réponse <span class="resp-badge resp-200">200</span></h3>
+        <pre>{
+  <span class="str">"🏆 Champions"</span>: {
+    <span class="str">"n"</span>: <span class="num">489</span>, <span class="str">"pct"</span>: <span class="num">22.2</span>, <span class="str">"rfm_score"</span>: <span class="num">76.43</span>,
+    <span class="str">"age_mean"</span>: <span class="num">33.1</span>, <span class="str">"income_mean"</span>: <span class="num">85.6</span>,
+    <span class="str">"score_mean"</span>: <span class="num">83.7</span>, <span class="str">"freq_mean"</span>: <span class="num">11.2</span>, <span class="str">"recency_mean"</span>: <span class="num">6.8</span>
+  },
+  <span class="str">"💎 Loyaux Actifs"</span>: { ... },
+  <span class="str">"🌱 Potentiels"</span>: { ... }
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint" id="ep-scatter">
+      <div class="endpoint-header">
+        <span class="method GET">GET</span>
+        <span class="endpoint-url">/segments/scatter</span>
+        <span class="endpoint-desc">Coordonnées PCA 2D pour le front-end</span>
+      </div>
+      <div class="endpoint-body">
+        <h3>Paramètres de requête</h3>
+        <table>
+          <thead><tr><th>Paramètre</th><th>Type</th><th>Défaut</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>segment</td><td class="type">string</td><td><span class="optional">optionnel</span></td><td>Filtrer par segment métier</td></tr>
+            <tr><td>limit</td><td class="type">int</td><td>500</td><td>Nombre max de points (1–2000)</td></tr>
+          </tbody>
+        </table>
+        <pre>curl "http://localhost:8000/segments/scatter?limit=200&segment=🏆 Champions"</pre>
+        <h3>Réponse <span class="resp-badge resp-200">200</span></h3>
+        <pre>[
+  {
+    <span class="str">"CustomerID"</span>    : <span class="str">"C0001"</span>,
+    <span class="str">"PCA1"</span>         : <span class="num">-2.341</span>,
+    <span class="str">"PCA2"</span>         : <span class="num">1.123</span>,
+    <span class="str">"Cluster"</span>      : <span class="num">2</span>,
+    <span class="str">"Segment_Metier"</span>: <span class="str">"🏆 Champions"</span>,
+    <span class="str">"age"</span>: <span class="num">32</span>, <span class="str">"income"</span>: <span class="num">88</span>, <span class="str">"score"</span>: <span class="num">85</span>, <span class="str">"rfm_score"</span>: <span class="num">79.37</span>
+  }, ...
+]</pre>
+      </div>
+    </div>
+
+    <div class="endpoint" id="ep-customers">
+      <div class="endpoint-header">
+        <span class="method GET">GET</span>
+        <span class="endpoint-url">/segments/customers</span>
+        <span class="endpoint-desc">Liste paginée des clients segmentés</span>
+      </div>
+      <div class="endpoint-body">
+        <h3>Paramètres de requête</h3>
+        <table>
+          <thead><tr><th>Paramètre</th><th>Type</th><th>Défaut</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>segment</td><td class="type">string</td><td><span class="optional">optionnel</span></td><td>Filtrer par segment</td></tr>
+            <tr><td>page</td><td class="type">int</td><td>1</td><td>Numéro de page</td></tr>
+            <tr><td>page_size</td><td class="type">int</td><td>50</td><td>Taille de la page (1–200)</td></tr>
+          </tbody>
+        </table>
+        <pre>curl "http://localhost:8000/segments/customers?page=1&page_size=20"</pre>
+        <h3>Réponse <span class="resp-badge resp-200">200</span></h3>
+        <pre>{
+  <span class="str">"total"</span>    : <span class="num">2200</span>, <span class="str">"page"</span>: <span class="num">1</span>, <span class="str">"page_size"</span>: <span class="num">20</span>, <span class="str">"pages"</span>: <span class="num">110</span>,
+  <span class="str">"data"</span>: [ { <span class="str">"CustomerID"</span>: <span class="str">"C0001"</span>, ... }, ... ]
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODEL INFO -->
+  <section id="ep-model">
+    <h2>GET /model/info & /model/health</h2>
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method GET">GET</span>
+        <span class="endpoint-url">/model/info</span>
+        <span class="endpoint-desc">Métriques et informations du modèle ML</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>curl http://localhost:8000/model/info</pre>
+        <h3>Réponse <span class="resp-badge resp-200">200</span></h3>
+        <pre>{
+  <span class="str">"algorithm"</span>         : <span class="str">"KMeans"</span>,
+  <span class="str">"n_clusters"</span>        : <span class="num">3</span>,
+  <span class="str">"features"</span>          : [<span class="str">"age"</span>, <span class="str">"income"</span>, <span class="str">"score"</span>, <span class="str">"freq"</span>, <span class="str">"recency"</span>, <span class="str">"rfm_monetary"</span>, <span class="str">"rfm_score"</span>],
+  <span class="str">"silhouette"</span>        : <span class="num">0.3978</span>,
+  <span class="str">"davies_bouldin"</span>    : <span class="num">0.8694</span>,
+  <span class="str">"calinski_harabasz"</span> : <span class="num">2733.7</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint" id="ep-health">
+      <div class="endpoint-header">
+        <span class="method GET">GET</span>
+        <span class="endpoint-url">/model/health</span>
+        <span class="endpoint-desc">Statut de santé de l'API</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="str">"status"</span>  : <span class="str">"ok"</span>,
+  <span class="str">"version"</span> : <span class="str">"1.0.0"</span>,
+  <span class="str">"model"</span>   : <span class="str">"KMeans"</span>,
+  <span class="str">"loaded"</span>  : <span class="kw">true</span>
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCHEMAS -->
+  <section id="schemas">
+    <h2>Schémas Pydantic</h2>
+    <h3>CustomerInput</h3>
+    <p>Modèle de validation d'un client en entrée. Toutes les contraintes sont validées automatiquement par Pydantic v2 — une valeur hors plage retourne un <code>422 Unprocessable Entity</code> avec le détail de l'erreur.</p>
+    <pre><span class="kw">class</span> <span class="fn">CustomerInput</span>(BaseModel):
+    age     : float = Field(..., ge=<span class="num">18</span>, le=<span class="num">80</span>)
+    income  : float = Field(..., ge=<span class="num">1</span>,  le=<span class="num">200</span>)
+    score   : float = Field(..., ge=<span class="num">1</span>,  le=<span class="num">100</span>)
+    freq    : float = Field(..., ge=<span class="num">1</span>,  le=<span class="num">20</span>)
+    recency : int   = Field(..., ge=<span class="num">1</span>,  le=<span class="num">365</span>)</pre>
+
+    <h3>PredictionResponse</h3>
+    <pre><span class="kw">class</span> <span class="fn">PredictionResponse</span>(BaseModel):
+    cluster         : int
+    segment_metier  : str
+    rfm_score       : float
+    probabilities   : Optional[list[float]]
+    input           : Optional[CustomerInput]</pre>
+  </section>
+
+  <!-- EXAMPLES -->
+  <section id="examples">
+    <h2>Exemples complets</h2>
+
+    <h3>Python (requests)</h3>
+    <pre><span class="kw">import</span> requests
+
+<span class="cm"># Prédiction simple</span>
+resp = requests.post(<span class="str">"http://localhost:8000/predict/"</span>, json={
+    <span class="str">"age"</span>: <span class="num">32</span>, <span class="str">"income"</span>: <span class="num">88</span>, <span class="str">"score"</span>: <span class="num">85</span>, <span class="str">"freq"</span>: <span class="num">10</span>, <span class="str">"recency"</span>: <span class="num">7</span>
+})
+print(resp.json())
+<span class="cm"># {'cluster': 2, 'segment_metier': '🏆 Champions', 'rfm_score': 79.37, ...}</span>
+
+<span class="cm"># Prédiction par lot</span>
+resp = requests.post(<span class="str">"http://localhost:8000/predict/batch"</span>, json={
+    <span class="str">"customers"</span>: [
+        {<span class="str">"age"</span>:<span class="num">32</span>, <span class="str">"income"</span>:<span class="num">88</span>, <span class="str">"score"</span>:<span class="num">85</span>, <span class="str">"freq"</span>:<span class="num">10</span>, <span class="str">"recency"</span>:<span class="num">7</span>},
+        {<span class="str">"age"</span>:<span class="num">55</span>, <span class="str">"income"</span>:<span class="num">30</span>, <span class="str">"score"</span>:<span class="num">15</span>, <span class="str">"freq"</span>:<span class="num">1</span>,  <span class="str">"recency"</span>:<span class="num">180</span>},
+    ]
+})
+data = resp.json()
+print(f<span class="str">"{data['count']} clients classifiés"</span>)</pre>
+
+    <h3>JavaScript (fetch)</h3>
+    <pre><span class="cm">// Prédiction simple — à utiliser depuis le front-end React</span>
+<span class="kw">const</span> predict = <span class="kw">async</span> (customer) => {
+  <span class="kw">const</span> resp = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"http://localhost:8000/predict/"</span>, {
+    method : <span class="str">"POST"</span>,
+    headers: { <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span> },
+    body   : <span class="fn">JSON.stringify</span>(customer),
+  });
+  <span class="kw">return</span> resp.json();
+};
+
+predict({ age:<span class="num">32</span>, income:<span class="num">88</span>, score:<span class="num">85</span>, freq:<span class="num">10</span>, recency:<span class="num">7</span> })
+  .then(r => console.log(r.segment_metier)); <span class="cm">// "🏆 Champions"</span></pre>
+  </section>
+
+  <!-- NEXT -->
+  <section id="next">
+    <h2>Prochaine étape — Interface React</h2>
+    <p>Tous les endpoints sont prêts à être consommés par un dashboard React. Voici ce que le front-end pourra faire :</p>
+    <ul class="checklist">
+      <li><strong>Formulaire de prédiction</strong> : saisie des 5 features → appel POST /predict/ → affichage du segment + rfm_score + probabilités</li>
+      <li><strong>Scatter plot PCA interactif</strong> : GET /segments/scatter → visualisation Recharts/Plotly des clusters en 2D</li>
+      <li><strong>Cards KPI par segment</strong> : GET /segments/ → n, pct, rfm_score moyen, income moyen</li>
+      <li><strong>Table clients paginée</strong> : GET /segments/customers → recherche et filtrage par segment</li>
+      <li><strong>Badge de santé</strong> : GET /model/health → indicator vert/rouge en header</li>
+    </ul>
+    <div class="callout">
+      💡 Le dashboard React sera construit dans le cadre de la prochaine étape du Projet 9. La fonction <code>predict()</code> JavaScript ci-dessus est déjà le point de départ exact de l'intégration front-end.
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Projet 9 — Segmentation Client API · FastAPI v1.0.0 · Documentation générée pour portfolio Data Analyst
+</footer>
+
+<script>
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+  });
+  const sections = document.querySelectorAll('section');
+  const links = document.querySelectorAll('.sidebar a.nav-link');
+  const onScroll = () => {
+    let cur = '';
+    sections.forEach(s => { if (s.getBoundingClientRect().top <= 120) cur = s.id; });
+    links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + cur));
+  };
+  window.addEventListener('scroll', onScroll); onScroll();
+</script>
+</body>
+</html>
